@@ -1,0 +1,33 @@
+{
+  "name": "access-relay",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "node --test",
+    "build": "vite build",
+    "start": "node --env-file-if-exists=.env server.mjs",
+    "dev": "npm run build && npm start"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rehanjafar/access-relay.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/rehanjafar/access-relay/issues"
+  },
+  "homepage": "https://github.com/rehanjafar/access-relay#readme",
+  "dependencies": {
+    "@alter-ai/alter-sdk": "0.34.1",
+    "@elevenlabs/client": "1.37.1",
+    "vite": "8.3.8"
+  },
+  "private": true,
+  "overrides": {
+    "zod": "4.6.6"
+  }
+}
