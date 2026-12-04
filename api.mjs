@@ -5,6 +5,7 @@ import { resolve } from 'node:path';
 const dir = resolve(process.env.DATA_DIR || '.data');
 const file = resolve(dir, 'state.json');
 const mode = process.env.ALTER_API_KEY ? 'alter' : 'local-demo';
+const localRehearsal = new Set(['127.0.0.1', '::1', 'localhost']).has(process.env.HOST || '127.0.0.1');
 const routes = {
   north: { name:'North concourse', steps:['Enter through the main doors','Take the north elevator to Level 2','Follow the blue signs to River Hall'] },
   east: { name:'East gallery', steps:['Enter through the east doors next to the information desk','Take the east elevator to Level 2','Follow the yellow signs to River Hall'] }
@@ -23,7 +24,7 @@ function matches(actual, expected) {
 }
 function view(state) {
   const affected = state.reports.some(report => report.route === state.route && !report.closed);
-  return {...state, mode, routes, publicRoute:affected ? null : routes[state.route], affected};
+  return {...state, mode, localRehearsal: mode === 'local-demo' && localRehearsal, routes, publicRoute:affected ? null : routes[state.route], affected};
 }
 const bad = (status,error) => [status,{ok:false,error}];
 function publish(body, authority) {
@@ -85,7 +86,7 @@ export async function handle(req,path,body) {
   }
   if (path==='/api/publish') {
     if (mode==='alter') return requestApproval(req,body);
-    if (process.env.HOST==='0.0.0.0') return bad(403,'Configure Alter before publishing on a shared deployment.');
+    if (!localRehearsal) return bad(403,'Configure Alter before publishing on a shared deployment.');
     if (req.headers['x-demo-role']!=='coordinator') return bad(403,'Volunteers can report incidents. A coordinator must publish a replacement.');
     return publish(body,'Local demo coordinator');
   }
@@ -93,7 +94,7 @@ export async function handle(req,path,body) {
     if (mode!=='alter' || !matches(req.headers['x-api-key'],process.env.ALTER_PROVIDER_SECRET)) return bad(403,'Invalid provider credential.');
     return publish(body,'Alter provider grant');
   }
-  if (path==='/api/reset' && mode==='local-demo' && process.env.HOST!=='0.0.0.0') {
+  if (path==='/api/reset' && mode==='local-demo' && localRehearsal) {
     save(initial());
     return [200,{ok:true,state:view(read())}];
   }

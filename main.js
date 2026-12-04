@@ -20,9 +20,10 @@ function render(next) {
   $('reports').replaceChildren(...next.reports.map(r=>item((r.closed?'Reviewed':'Pending')+' · '+next.routes[r.route].name+' — '+r.description)));
   if (!next.reports.length) $('reports').append(item('No reports yet.'));
   $('history').replaceChildren(...next.history.map(h=>item(h.action+' · '+h.authority+' · '+new Date(h.at).toLocaleTimeString())));
-  $('role').hidden=next.mode==='alter';
+  $('role').hidden=!next.localRehearsal;
   $('token').hidden=next.mode!=='alter';
-  $('reset').hidden=next.mode==='alter';
+  $('reset').hidden=!next.localRehearsal;
+  $('publish').querySelector('button').disabled=next.mode!=='alter' && !next.localRehearsal;
 }
 async function refresh() {
   try { const next=await api('state'); if (next.routes) render(next); else throw Error(); }

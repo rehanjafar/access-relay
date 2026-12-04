@@ -2,7 +2,9 @@
 
 A fictional venue routes access incidents through a volunteer report, coordinator verification, and published directions. Reports on the current route hide its directions pending review. A newer report invalidates an earlier approval. This demo does not determine real-world accessibility.
 
-## Rehearse on a Mac
+## Run the local rehearsal
+
+Use Node.js 24 and npm. No provider accounts, credentials, or microphone are needed for the local rehearsal.
 
 ```sh
 npm ci
@@ -10,6 +12,10 @@ npm run dev
 ```
 
 Open http://127.0.0.1:8080. Report the north elevator as out of service. Confirm visitor directions disappear. Try to publish East as a volunteer (denied), then as coordinator after checking the verification box (accepted). Report another issue and refresh. Reset local demo to repeat. The local role selector is only a rehearsal device. Publishing on the shared Docker server requires Alter.
+
+## Check the local build
+
+`npm test` tests the application rules; `npm run test:smoke` builds the site, starts it on an ephemeral local port, and checks the browser assets and rehearsal API over HTTP. It does not call any providers.
 
 ## Add voice
 
